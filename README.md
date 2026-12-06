@@ -80,6 +80,11 @@ Contraste ≥ 4,5:1, botões ≥ 44×44 px, foco visível, link "pular para o co
 mensagens de erro por campo com resumo navegável, alertas com texto + símbolo + cor, unidades em `rem`
 (ampliação até 200%), layout responsivo e navegação completa por teclado.
 
+**Barra de acessibilidade** (topo de todas as telas): botões **A− / A / A+** (texto de 100% a 200%) e **Alto contraste**
+(fundo preto, texto branco e destaques em amarelo, contraste ≥ 7:1 – WCAG AAA). A preferência fica salva no navegador.
+Contribui para o **ODS 10 – Redução das desigualdades (meta 10.2)**: inclusão de funcionários com baixa visão ou
+pouca familiaridade digital no atendimento a pessoas em situação de vulnerabilidade.
+
 ## Regras configuráveis e pendências a validar com a instituição
 | Pendência | Solução provisória | Configuração |
 |---|---|---|

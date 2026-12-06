@@ -5,13 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' | Gestão Social – Casa do Cristo Redentor'">Gestão Social</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <!-- Carregado sem "defer" para aplicar tamanho de texto e contraste salvos antes de a página aparecer -->
+    <script th:src="@{/js/acessibilidade.js}"></script>
     <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 
+<!-- Barra de acessibilidade: tamanho do texto e alto contraste (preferência salva no navegador) -->
+<div th:fragment="barraAcessibilidade" class="barra-acessibilidade" role="toolbar" aria-label="Opções de acessibilidade">
+    <span class="barra-acessibilidade__titulo" aria-hidden="true">Acessibilidade:</span>
+    <button type="button" class="botao-acess" data-acess="diminuir" aria-label="Diminuir o tamanho do texto">A−</button>
+    <button type="button" class="botao-acess" data-acess="padrao" aria-label="Restaurar o tamanho padrão do texto">A</button>
+    <button type="button" class="botao-acess" data-acess="aumentar" aria-label="Aumentar o tamanho do texto">A+</button>
+    <button type="button" class="botao-acess botao-acess--contraste" data-acess="contraste" aria-pressed="false">
+        <span aria-hidden="true">◐</span> Alto contraste</button>
+    <span class="sr-only" aria-live="polite" data-acess-status></span>
+</div>
+
 <!-- Cabeçalho com identificação da instituição, do sistema e do usuário autenticado -->
 <th:block th:fragment="cabecalho">
     <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo principal</a>
+    <div th:replace="~{fragments/layout :: barraAcessibilidade}"></div>
     <header class="topo">
         <div class="topo__marca">
             <span class="topo__logo" aria-hidden="true">✚</span>
