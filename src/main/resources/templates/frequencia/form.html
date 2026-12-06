@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar frequência')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo conteudo--estreito">
+    <th:block th:replace="~{fragments/layout :: alertaSucesso}"></th:block>
+    <h1>Registrar frequência</h1>
+    <p class="subtitulo">Localize o beneficiário, confira o projeto e a data e informe presença ou ausência.</p>
+
+    <form th:object="${form}" th:action="@{/frequencia}" method="post" novalidate class="formulario cartao">
+        <th:block th:replace="~{fragments/layout :: resumoErros}"></th:block>
+
+        <div class="campo" th:classappend="${#fields.hasErrors('beneficiarioId')} ? 'campo--erro'">
+            <label for="filtroBeneficiario">Localizar beneficiário pelo nome</label>
+            <input type="search" id="filtroBeneficiario" autocomplete="off" data-filtra="beneficiarioId"
+                   aria-describedby="filtro-ajuda" aria-controls="beneficiarioId">
+            <p id="filtro-ajuda" class="texto-ajuda">Digite parte do nome para filtrar a lista abaixo.
+                <span data-contagem-filtro aria-live="polite"></span></p>
+
+            <label for="beneficiarioId">Beneficiário <span class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span></label>
+            <select th:field="*{beneficiarioId}" required size="6" class="lista-selecao"
+                    aria-describedby="beneficiarioId-erro" th:aria-invalid="${#fields.hasErrors('beneficiarioId')}">
+                <option th:each="b : ${beneficiarios}" th:value="${b.id}" th:data-projeto="${b.projetoId}"
+                        th:text="${b.nomeCompleto} + ' — ' + ${b.projetoNome}">Nome — Projeto</option>
+            </select>
+            <p class="texto-ajuda" th:if="${beneficiarios.isEmpty()}">Não há beneficiários ativos.
+                <a th:href="@{/beneficiarios/novo}">Cadastrar beneficiário</a>.</p>
+            <p id="beneficiarioId-erro" class="erro-campo" th:if="${#fields.hasErrors('beneficiarioId')}">
+                <span aria-hidden="true">⚠</span> <span th:errors="*{beneficiarioId}">erro</span></p>
+        </div>
+
+        <div class="grade-2">
+            <div class="campo" th:classappend="${#fields.hasErrors('projetoId')} ? 'campo--erro'">
+                <label for="projetoId">Projeto social <span class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span></label>
+                <select th:field="*{projetoId}" required aria-describedby="projetoId-ajuda projetoId-erro"
+                        th:aria-invalid="${#fields.hasErrors('projetoId')}">
+                    <option value="">Selecione…</option>
+                    <option th:each="p : ${projetos}" th:value="${p.id}" th:text="${p.nome}">Projeto</option>
+                </select>
+                <p id="projetoId-ajuda" class="texto-ajuda">Preenchido com o projeto do beneficiário.</p>
+                <p id="projetoId-erro" class="erro-campo" th:if="${#fields.hasErrors('projetoId')}">
+                    <span aria-hidden="true">⚠</span> <span th:errors="*{projetoId}">erro</span></p>
+            </div>
+
+            <div class="campo" th:classappend="${#fields.hasErrors('data')} ? 'campo--erro'">
+                <label for="data">Data do registro <span class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span></label>
+                <input type="date" th:field="*{data}" required th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                       aria-describedby="data-erro" th:aria-invalid="${#fields.hasErrors('data')}">
+                <p id="data-erro" class="erro-campo" th:if="${#fields.hasErrors('data')}">
+                    <span aria-hidden="true">⚠</span> <span th:errors="*{data}">erro</span></p>
+            </div>
+        </div>
+
+        <fieldset class="campo" th:classappend="${#fields.hasErrors('status')} ? 'campo--erro'"
+                  aria-describedby="status-erro">
+            <legend>Situação <span class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span></legend>
+            <div class="opcoes-radio">
+                <label th:each="s : ${statusOpcoes}" class="opcao-radio" th:classappend="'opcao-radio--' + ${#strings.toLowerCase(s.name())}">
+                    <input type="radio" th:field="*{status}" th:value="${s}" required>
+                    <span aria-hidden="true" th:text="${s.name() == 'PRESENTE'} ? '✔' : '✖'">✔</span>
+                    <span th:text="${s.descricao}">Presente</span>
+                </label>
+            </div>
+            <p id="status-erro" class="erro-campo" th:if="${#fields.hasErrors('status')}">
+                <span aria-hidden="true">⚠</span> <span th:errors="*{status}">erro</span></p>
+        </fieldset>
+
+        <div class="campo" th:classappend="${#fields.hasErrors('observacao')} ? 'campo--erro'">
+            <label for="observacao">Observação <span class="opcional">(opcional)</span></label>
+            <textarea th:field="*{observacao}" rows="3" maxlength="500" aria-describedby="observacao-ajuda observacao-erro"></textarea>
+            <p id="observacao-ajuda" class="texto-ajuda">Registre apenas o necessário ao acompanhamento (até 500 caracteres).</p>
+            <p id="observacao-erro" class="erro-campo" th:if="${#fields.hasErrors('observacao')}">
+                <span aria-hidden="true">⚠</span> <span th:errors="*{observacao}">erro</span></p>
+        </div>
+
+        <div class="botoes">
+            <button type="submit" class="botao botao--primario">Confirmar registro</button>
+            <a class="botao botao--secundario" th:href="@{/frequencia/historico}">Ver histórico</a>
+            <a class="botao botao--secundario" th:href="@{/}">Voltar ao menu</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

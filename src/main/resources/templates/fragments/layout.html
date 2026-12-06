@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | Gestão Social – Casa do Cristo Redentor'">Gestão Social</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<!-- Cabeçalho com identificação da instituição, do sistema e do usuário autenticado -->
+<th:block th:fragment="cabecalho">
+    <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo principal</a>
+    <header class="topo">
+        <div class="topo__marca">
+            <span class="topo__logo" aria-hidden="true">✚</span>
+            <div>
+                <p class="topo__instituicao">Casa do Cristo Redentor</p>
+                <p class="topo__sistema">Sistema de Gestão e Acompanhamento Social</p>
+            </div>
+        </div>
+        <div class="topo__usuario" th:if="${usuarioNome}">
+            <span><span class="sr-only">Usuário autenticado: </span><span aria-hidden="true">👤 </span><strong th:text="${usuarioNome}">Funcionário</strong></span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="botao botao--claro botao--pequeno">Sair</button>
+            </form>
+        </div>
+    </header>
+    <nav class="menu" aria-label="Menu principal" th:if="${usuarioNome}">
+        <ul>
+            <li><a th:href="@{/}" th:aria-current="${rotaAtual == '/' ? 'page' : null}">Início</a></li>
+            <li><a th:href="@{/beneficiarios}" th:aria-current="${#strings.startsWith(rotaAtual,'/beneficiarios') ? 'page' : null}">Beneficiários</a></li>
+            <li><a th:href="@{/frequencia/novo}" th:aria-current="${rotaAtual == '/frequencia/novo' ? 'page' : null}">Registrar frequência</a></li>
+            <li><a th:href="@{/frequencia/historico}" th:aria-current="${rotaAtual == '/frequencia/historico' ? 'page' : null}">Histórico</a></li>
+            <li><a th:href="@{/relatorios}" th:aria-current="${rotaAtual == '/relatorios' ? 'page' : null}">Relatórios</a></li>
+            <li th:if="${usuarioAdmin}"><a th:href="@{/projetos}" th:aria-current="${rotaAtual == '/projetos' ? 'page' : null}">Projetos</a></li>
+            <li th:if="${usuarioAdmin}"><a th:href="@{/usuarios}" th:aria-current="${rotaAtual == '/usuarios' ? 'page' : null}">Usuários</a></li>
+        </ul>
+    </nav>
+</th:block>
+
+<!-- Alertas: sempre identificados por texto, símbolo e cor -->
+<th:block th:fragment="alertas">
+    <div th:fragment="alertaSucesso" class="alerta alerta--sucesso" role="status" th:if="${sucesso}" tabindex="-1" data-foco-inicial>
+        <span class="alerta__icone" aria-hidden="true">✔</span>
+        <div><strong>Sucesso:</strong> <span th:text="${sucesso}">Mensagem</span></div>
+    </div>
+    <div class="alerta alerta--erro" role="alert" th:if="${erro}" tabindex="-1" data-foco-inicial>
+        <span class="alerta__icone" aria-hidden="true">✖</span>
+        <div><strong>Erro:</strong> <span th:text="${erro}">Mensagem</span></div>
+    </div>
+</th:block>
+
+<!-- Resumo dos erros de um formulário, com links para cada campo -->
+<!-- Usar DENTRO de um <form th:object="..."> -->
+<th:block th:fragment="resumoErros">
+    <div class="alerta alerta--erro" role="alert" tabindex="-1" data-foco-inicial th:if="${#fields.hasAnyErrors()}">
+        <span class="alerta__icone" aria-hidden="true">✖</span>
+        <div>
+            <strong>Erro:</strong> <span th:text="${erro} ?: 'Verifique os campos destacados e tente novamente.'">Mensagem</span>
+            <ul class="alerta__lista">
+                <li th:each="e : ${#fields.detailedErrors()}">
+                    <a th:if="${e.fieldName != null and !e.global}" th:href="'#' + ${e.fieldName}" th:text="${e.message}">erro</a>
+                    <span th:if="${e.global}" th:text="${e.message}">erro</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</th:block>
+
+<!-- Paginação -->
+<nav th:fragment="paginacao(pagina)" class="paginacao" aria-label="Paginação" th:if="${pagina.totalPages > 1}">
+    <a class="botao botao--secundario botao--pequeno" th:if="${pagina.hasPrevious()}"
+       th:href="${urlPaginacao + 'pagina=' + (pagina.number - 1)}">‹ Anterior</a>
+    <span th:text="|Página ${pagina.number + 1} de ${pagina.totalPages}|">Página 1 de 1</span>
+    <a class="botao botao--secundario botao--pequeno" th:if="${pagina.hasNext()}"
+       th:href="${urlPaginacao + 'pagina=' + (pagina.number + 1)}">Próxima ›</a>
+</nav>
+
+<!-- Situação de presença: símbolo + texto + cor -->
+<td th:fragment="status(status)">
+    <span class="selo selo--presente" th:if="${status.name() == 'PRESENTE'}"><span aria-hidden="true">✔</span> Presente</span>
+    <span class="selo selo--ausente" th:if="${status.name() == 'AUSENTE'}"><span aria-hidden="true">✖</span> Ausente</span>
+</td>
+
+<footer th:fragment="rodape" class="rodape">
+    <p>Casa do Cristo Redentor – Itaquera, São Paulo · Dados protegidos conforme a LGPD. Acesso restrito a funcionários autorizados.</p>
+</footer>
+</body>
+</html>

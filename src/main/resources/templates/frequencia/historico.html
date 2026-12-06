@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Histórico de frequência')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo">
+    <th:block th:replace="~{fragments/layout :: alertas}"></th:block>
+    <div class="titulo-acoes">
+        <h1>Histórico de frequência</h1>
+        <a class="botao botao--primario" th:href="@{/frequencia/novo}"><span aria-hidden="true">＋</span> Registrar frequência</a>
+    </div>
+
+    <form method="get" th:action="@{/frequencia/historico}" th:object="${filtro}" class="filtros cartao" role="search" aria-label="Filtrar histórico">
+        <div class="campo">
+            <label for="nome">Nome do beneficiário</label>
+            <input type="search" th:field="*{nome}" maxlength="150" autocomplete="off">
+        </div>
+        <div class="campo">
+            <label for="projetoId">Projeto social</label>
+            <select th:field="*{projetoId}">
+                <option value="">Todos os projetos</option>
+                <option th:each="p : ${projetos}" th:value="${p.id}" th:text="${p.nome}">Projeto</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label for="inicio">De</label>
+            <input type="date" th:field="*{inicio}">
+        </div>
+        <div class="campo">
+            <label for="fim">Até</label>
+            <input type="date" th:field="*{fim}">
+        </div>
+        <div class="botoes botoes--filtro">
+            <button type="submit" class="botao botao--primario">Filtrar</button>
+            <a class="botao botao--secundario" th:href="@{/frequencia/historico}">Limpar</a>
+        </div>
+    </form>
+
+    <p class="contagem" role="status" th:text="${pagina.totalElements == 1 ? '1 registro encontrado' : pagina.totalElements + ' registros encontrados'}">0</p>
+
+    <div class="tabela-rolagem" th:unless="${pagina.isEmpty()}" tabindex="0" aria-label="Registros de frequência">
+        <table class="tabela">
+            <caption class="sr-only">Registros de frequência, do mais recente para o mais antigo</caption>
+            <thead>
+            <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Beneficiário</th>
+                <th scope="col">Projeto</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Observação</th>
+                <th scope="col">Registrado por</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${pagina.content}">
+                <td th:text="${#temporals.format(r.data, 'dd/MM/yyyy')}">01/01/2025</td>
+                <th scope="row"><a th:href="@{/beneficiarios/{id}(id=${r.beneficiario.id})}" th:text="${r.beneficiario.nomeCompleto}">Nome</a></th>
+                <td th:text="${r.projeto.nome}">Projeto</td>
+                <td th:replace="~{fragments/layout :: status(${r.status})}">Presente</td>
+                <td th:text="${r.observacao} ?: '—'">—</td>
+                <td th:text="${r.registradoPor}">usuário</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="aviso-vazio" th:if="${pagina.isEmpty()}"><span aria-hidden="true">ℹ</span> Nenhum registro encontrado para os filtros informados.</p>
+    <nav th:replace="~{fragments/layout :: paginacao(${pagina})}"></nav>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

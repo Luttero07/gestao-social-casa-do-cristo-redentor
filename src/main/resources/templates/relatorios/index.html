@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Relatórios')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo">
+    <th:block th:replace="~{fragments/layout :: alertas}"></th:block>
+    <h1>Relatórios</h1>
+    <p class="subtitulo">Período:
+        <strong th:text="${#temporals.format(relatorio.inicio, 'dd/MM/yyyy')} + ' a ' + ${#temporals.format(relatorio.fim, 'dd/MM/yyyy')}">período</strong>.
+        Os totais de cadastro consideram todos os registros; os dados de frequência consideram apenas o período.</p>
+
+    <form method="get" th:action="@{/relatorios}" class="filtros cartao" aria-label="Escolher período do relatório">
+        <div class="campo">
+            <label for="inicio">De</label>
+            <input type="date" id="inicio" name="inicio" th:value="${relatorio.inicio}">
+        </div>
+        <div class="campo">
+            <label for="fim">Até</label>
+            <input type="date" id="fim" name="fim" th:value="${relatorio.fim}">
+        </div>
+        <div class="botoes botoes--filtro">
+            <button type="submit" class="botao botao--primario">Atualizar relatório</button>
+            <a class="botao botao--secundario" th:href="@{/relatorios}">Mês atual</a>
+        </div>
+    </form>
+
+    <section class="secao" aria-labelledby="titulo-geral">
+        <h2 id="titulo-geral">Visão geral</h2>
+        <dl class="indicadores">
+            <div class="indicador"><dt>Beneficiários cadastrados</dt><dd th:text="${relatorio.totalBeneficiarios}">0</dd></div>
+            <div class="indicador"><dt>Beneficiários ativos</dt><dd th:text="${relatorio.beneficiariosAtivos}">0</dd></div>
+            <div class="indicador"><dt>Registros de frequência no período</dt><dd th:text="${relatorio.registrosNoPeriodo}">0</dd></div>
+            <div class="indicador"><dt>Presenças / ausências</dt>
+                <dd th:text="${relatorio.presencasNoPeriodo} + ' / ' + ${relatorio.ausenciasNoPeriodo}">0 / 0</dd></div>
+        </dl>
+        <div class="cartao indicador-destaque">
+            <h3>Beneficiários ativos com atendimento registrado</h3>
+            <p><strong class="numero-grande" th:text="${relatorio.percentualAtivosAtendidos()} + '%'">0%</strong>
+                <span th:text="'(' + ${relatorio.beneficiariosAtendidosNoPeriodo} + ' de ' + ${relatorio.beneficiariosAtivos} + ' beneficiários ativos)'">(0 de 0)</span></p>
+            <div class="barra" role="img" th:aria-label="${relatorio.percentualAtivosAtendidos()} + ' por cento'">
+                <span class="barra__preenchimento" th:data-largura="${relatorio.percentualAtivosAtendidos()}"></span>
+            </div>
+            <p class="texto-ajuda">Indicador de acompanhamento mensal. Compare com a linha de base definida com a instituição.</p>
+        </div>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-projetos">
+        <h2 id="titulo-projetos">Por projeto social</h2>
+        <div class="tabela-rolagem" th:unless="${relatorio.porProjeto.isEmpty()}" tabindex="0" aria-labelledby="titulo-projetos">
+            <table class="tabela">
+                <thead>
+                <tr>
+                    <th scope="col">Projeto</th>
+                    <th scope="col" class="numero">Beneficiários ativos</th>
+                    <th scope="col" class="numero">Presenças</th>
+                    <th scope="col" class="numero">Ausências</th>
+                    <th scope="col" class="numero">Taxa de presença</th>
+                    <th scope="col"><span class="sr-only">Ações</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${relatorio.porProjeto}">
+                    <th scope="row"><span th:text="${p.nome}">Projeto</span>
+                        <span class="selo selo--inativo" th:unless="${p.ativo}"><span aria-hidden="true">○</span> Inativo</span></th>
+                    <td class="numero" th:text="${p.beneficiariosAtivos}">0</td>
+                    <td class="numero" th:text="${p.presencas}">0</td>
+                    <td class="numero" th:text="${p.ausencias}">0</td>
+                    <td class="numero" th:text="${p.taxaPresenca() < 0} ? 'Sem registros' : ${p.taxaPresenca()} + '%'">0%</td>
+                    <td class="tabela__acoes">
+                        <a class="botao botao--secundario botao--pequeno"
+                           th:href="@{/frequencia/historico(projetoId=${p.projetoId}, inicio=${relatorio.inicio}, fim=${relatorio.fim})}">
+                            Ver histórico<span class="sr-only" th:text="' de ' + ${p.nome}"></span></a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="aviso-vazio" th:if="${relatorio.porProjeto.isEmpty()}"><span aria-hidden="true">ℹ</span> Nenhum projeto social cadastrado.</p>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

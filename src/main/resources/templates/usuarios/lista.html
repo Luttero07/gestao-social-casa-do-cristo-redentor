@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuários')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo">
+    <th:block th:replace="~{fragments/layout :: alertaSucesso}"></th:block>
+    <div class="alerta alerta--erro" role="alert" th:if="${erro}">
+        <span class="alerta__icone" aria-hidden="true">✖</span><div><strong>Erro:</strong> <span th:text="${erro}"></span></div>
+    </div>
+    <h1>Usuários do sistema</h1>
+    <p class="subtitulo">Cada funcionário deve ter o seu próprio acesso. Senhas são armazenadas de forma criptografada (hash).</p>
+
+    <div class="grade-2 grade-2--assimetrica">
+        <form th:object="${form}" th:action="@{/usuarios}" method="post" novalidate class="formulario cartao">
+            <h2>Novo acesso</h2>
+            <th:block th:replace="~{fragments/layout :: resumoErros}"></th:block>
+            <div class="campo" th:classappend="${#fields.hasErrors('nome')} ? 'campo--erro'">
+                <label for="nome">Nome do funcionário <span class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span></label>
+                <input type="text" th:field="*{nome}" required maxlength="120" autocomplete="off" aria-describedby="nome-erro">
+                <p id="nome-erro" class="erro-campo" th:if="${#fields.hasErrors('nome')}"><span aria-hidden="true">⚠</span> <span th:errors="*{nome}"></span></p>
+            </div>
+            <div class="campo" th:classappend="${#fields.hasErrors('username')} ? 'campo--erro'">
+                <label for="username">Nome de usuário <span class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span></label>
+                <input type="text" th:field="*{username}" required maxlength="60" autocomplete="off" aria-describedby="username-ajuda username-erro">
+                <p id="username-ajuda" class="texto-ajuda">Ex.: maria.souza</p>
+                <p id="username-erro" class="erro-campo" th:if="${#fields.hasErrors('username')}"><span aria-hidden="true">⚠</span> <span th:errors="*{username}"></span></p>
+            </div>
+            <div class="campo" th:classappend="${#fields.hasErrors('senha')} ? 'campo--erro'">
+                <label for="senha">Senha inicial <span class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span></label>
+                <input type="password" th:field="*{senha}" required minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="senha-ajuda senha-erro">
+                <p id="senha-ajuda" class="texto-ajuda">Mínimo de 8 caracteres.</p>
+                <p id="senha-erro" class="erro-campo" th:if="${#fields.hasErrors('senha')}"><span aria-hidden="true">⚠</span> <span th:errors="*{senha}"></span></p>
+            </div>
+            <div class="campo">
+                <label for="perfil">Perfil de acesso</label>
+                <select th:field="*{perfil}" aria-describedby="perfil-ajuda">
+                    <option th:each="p : ${perfis}" th:value="${p}" th:text="${p.name() == 'ADMIN'} ? 'Administrador' : 'Funcionário'">Funcionário</option>
+                </select>
+                <p id="perfil-ajuda" class="texto-ajuda">Administradores também gerenciam projetos e usuários.</p>
+            </div>
+            <button type="submit" class="botao botao--primario">Criar acesso</button>
+        </form>
+
+        <section aria-labelledby="titulo-lista-usuarios">
+            <h2 id="titulo-lista-usuarios">Acessos cadastrados</h2>
+            <div class="tabela-rolagem" tabindex="0" aria-labelledby="titulo-lista-usuarios">
+                <table class="tabela">
+                    <thead><tr><th scope="col">Nome</th><th scope="col">Usuário</th><th scope="col">Perfil</th><th scope="col">Situação</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+                    <tbody>
+                    <tr th:each="u : ${usuarios}">
+                        <th scope="row" th:text="${u.nome}">Nome</th>
+                        <td th:text="${u.username}">usuario</td>
+                        <td th:text="${u.perfil.name() == 'ADMIN'} ? 'Administrador' : 'Funcionário'">Funcionário</td>
+                        <td>
+                            <span class="selo selo--ativo" th:if="${u.ativo}"><span aria-hidden="true">●</span> Ativo</span>
+                            <span class="selo selo--inativo" th:unless="${u.ativo}"><span aria-hidden="true">○</span> Inativo</span>
+                        </td>
+                        <td class="tabela__acoes">
+                            <form th:action="@{/usuarios/{id}/status(id=${u.id})}" method="post"
+                                  th:data-confirmar="${u.ativo} ? 'Desativar o acesso de ' + ${u.nome} + '?' : 'Reativar o acesso de ' + ${u.nome} + '?'">
+                                <button type="submit" class="botao botao--secundario botao--pequeno">
+                                    <span th:text="${u.ativo} ? 'Desativar' : 'Reativar'">Desativar</span><span class="sr-only" th:text="' ' + ${u.nome}"></span>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

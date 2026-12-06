@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acesso não permitido')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo conteudo--estreito">
+    <div class="alerta alerta--erro" role="alert">
+        <span class="alerta__icone" aria-hidden="true">✖</span>
+        <div><strong>Erro 403 – Acesso não permitido.</strong> <span th:text="${mensagem} ?: 'Você não tem permissão para acessar esta área. Procure o administrador do sistema.'">Você não tem permissão para acessar esta área. Procure o administrador do sistema.</span></div>
+    </div>
+    <div class="botoes">
+        <a class="botao botao--primario" th:href="@{/}">Voltar ao menu</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

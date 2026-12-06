@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Projetos sociais')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo">
+    <th:block th:replace="~{fragments/layout :: alertaSucesso}"></th:block>
+    <h1>Projetos sociais</h1>
+    <p class="subtitulo">Cadastre os projetos reais da instituição. Projetos desativados deixam de aparecer nos formulários, mas o histórico é mantido.</p>
+
+    <div class="grade-2 grade-2--assimetrica">
+        <form th:object="${form}" th:action="@{/projetos}" method="post" novalidate class="formulario cartao">
+            <h2>Novo projeto</h2>
+            <th:block th:replace="~{fragments/layout :: resumoErros}"></th:block>
+            <div class="campo" th:classappend="${#fields.hasErrors('nome')} ? 'campo--erro'">
+                <label for="nome">Nome do projeto <span class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span></label>
+                <input type="text" th:field="*{nome}" required maxlength="120" aria-describedby="nome-erro"
+                       th:aria-invalid="${#fields.hasErrors('nome')}">
+                <p id="nome-erro" class="erro-campo" th:if="${#fields.hasErrors('nome')}">
+                    <span aria-hidden="true">⚠</span> <span th:errors="*{nome}">erro</span></p>
+            </div>
+            <div class="campo" th:classappend="${#fields.hasErrors('descricao')} ? 'campo--erro'">
+                <label for="descricao">Descrição <span class="opcional">(opcional)</span></label>
+                <textarea th:field="*{descricao}" rows="3" maxlength="255" aria-describedby="descricao-erro"></textarea>
+                <p id="descricao-erro" class="erro-campo" th:if="${#fields.hasErrors('descricao')}">
+                    <span aria-hidden="true">⚠</span> <span th:errors="*{descricao}">erro</span></p>
+            </div>
+            <button type="submit" class="botao botao--primario">Salvar projeto</button>
+        </form>
+
+        <section aria-labelledby="titulo-lista-projetos">
+            <h2 id="titulo-lista-projetos">Projetos cadastrados</h2>
+            <div class="tabela-rolagem" th:unless="${projetos.isEmpty()}" tabindex="0" aria-labelledby="titulo-lista-projetos">
+                <table class="tabela">
+                    <thead><tr><th scope="col">Projeto</th><th scope="col">Situação</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${projetos}">
+                        <th scope="row"><span th:text="${p.nome}">Projeto</span>
+                            <span class="texto-ajuda d-bloco" th:if="${p.descricao}" th:text="${p.descricao}"></span></th>
+                        <td>
+                            <span class="selo selo--ativo" th:if="${p.ativo}"><span aria-hidden="true">●</span> Ativo</span>
+                            <span class="selo selo--inativo" th:unless="${p.ativo}"><span aria-hidden="true">○</span> Inativo</span>
+                        </td>
+                        <td class="tabela__acoes">
+                            <form th:action="@{/projetos/{id}/status(id=${p.id})}" method="post"
+                                  th:data-confirmar="${p.ativo} ? 'Desativar o projeto ' + ${p.nome} + '?' : 'Reativar o projeto ' + ${p.nome} + '?'">
+                                <button type="submit" class="botao botao--secundario botao--pequeno">
+                                    <span th:text="${p.ativo} ? 'Desativar' : 'Reativar'">Desativar</span><span class="sr-only" th:text="' ' + ${p.nome}"></span>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="aviso-vazio" th:if="${projetos.isEmpty()}"><span aria-hidden="true">ℹ</span> Nenhum projeto cadastrado.</p>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${form.id == null ? 'Cadastro de beneficiário' : 'Editar beneficiário'})}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo conteudo--estreito">
+    <nav aria-label="Trilha de navegação" class="trilha">
+        <a th:href="@{/}">Início</a> <span aria-hidden="true">›</span>
+        <a th:href="@{/beneficiarios}">Beneficiários</a> <span aria-hidden="true">›</span>
+        <span aria-current="page" th:text="${form.id == null ? 'Novo cadastro' : 'Editar'}">Novo cadastro</span>
+    </nav>
+    <h1 th:text="${form.id == null ? 'Cadastro de beneficiário' : 'Editar beneficiário'}">Cadastro de beneficiário</h1>
+    <p class="subtitulo">Campos marcados com <span class="obrigatorio" aria-hidden="true">*</span> (obrigatório) devem ser preenchidos.</p>
+
+    <div class="alerta alerta--aviso" role="status" th:if="${projetos.isEmpty()}">
+        <span class="alerta__icone" aria-hidden="true">⚠</span>
+        <div><strong>Atenção:</strong> não há projetos sociais ativos. Um administrador precisa cadastrar
+            os projetos antes de registrar beneficiários.</div>
+    </div>
+
+    <form th:object="${form}" method="post" novalidate class="formulario cartao"
+          th:action="${form.id == null} ? @{/beneficiarios} : @{/beneficiarios/{id}(id=${form.id})}">
+        <th:block th:replace="~{fragments/layout :: resumoErros}"></th:block>
+
+        <div class="campo" th:classappend="${#fields.hasErrors('nomeCompleto')} ? 'campo--erro'">
+            <label for="nomeCompleto">Nome completo <span class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span></label>
+            <input type="text" th:field="*{nomeCompleto}" required maxlength="150" autocomplete="off"
+                   aria-describedby="nomeCompleto-ajuda nomeCompleto-erro"
+                   th:aria-invalid="${#fields.hasErrors('nomeCompleto')}">
+            <p id="nomeCompleto-ajuda" class="texto-ajuda">Escreva o nome completo, sem abreviações.</p>
+            <p id="nomeCompleto-erro" class="erro-campo" th:if="${#fields.hasErrors('nomeCompleto')}">
+                <span aria-hidden="true">⚠</span> <span th:errors="*{nomeCompleto}">erro</span></p>
+        </div>
+
+        <div class="campo" th:classappend="${#fields.hasErrors('dataNascimento')} ? 'campo--erro'">
+            <label for="dataNascimento">Data de nascimento <span class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span></label>
+            <input type="date" th:field="*{dataNascimento}" required th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                   min="1900-01-01" aria-describedby="dataNascimento-erro"
+                   th:aria-invalid="${#fields.hasErrors('dataNascimento')}">
+            <p id="dataNascimento-erro" class="erro-campo" th:if="${#fields.hasErrors('dataNascimento')}">
+                <span aria-hidden="true">⚠</span> <span th:errors="*{dataNascimento}">erro</span></p>
+        </div>
+
+        <div class="campo" th:classappend="${#fields.hasErrors('telefone')} ? 'campo--erro'">
+            <label for="telefone">Telefone
+                <span th:if="${telefoneObrigatorio}" class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span>
+                <span th:unless="${telefoneObrigatorio}" class="opcional">(opcional)</span></label>
+            <input type="tel" th:field="*{telefone}" th:required="${telefoneObrigatorio}" maxlength="20" inputmode="tel"
+                   autocomplete="off" data-mascara="telefone" placeholder="(11) 91234-5678"
+                   aria-describedby="telefone-ajuda telefone-erro" th:aria-invalid="${#fields.hasErrors('telefone')}">
+            <p id="telefone-ajuda" class="texto-ajuda">Com DDD. Exemplo: (11) 91234-5678.</p>
+            <p id="telefone-erro" class="erro-campo" th:if="${#fields.hasErrors('telefone')}">
+                <span aria-hidden="true">⚠</span> <span th:errors="*{telefone}">erro</span></p>
+        </div>
+
+        <div class="campo" th:classappend="${#fields.hasErrors('projetoId')} ? 'campo--erro'">
+            <label for="projetoId">Projeto social <span class="obrigatorio">* <span class="sr-only">(obrigatório)</span></span></label>
+            <select th:field="*{projetoId}" required aria-describedby="projetoId-erro"
+                    th:aria-invalid="${#fields.hasErrors('projetoId')}">
+                <option value="">Selecione um projeto…</option>
+                <option th:each="p : ${projetos}" th:value="${p.id}" th:text="${p.nome}">Projeto</option>
+            </select>
+            <p id="projetoId-erro" class="erro-campo" th:if="${#fields.hasErrors('projetoId')}">
+                <span aria-hidden="true">⚠</span> <span th:errors="*{projetoId}">erro</span></p>
+        </div>
+
+        <div class="botoes">
+            <button type="submit" class="botao botao--primario">Salvar</button>
+            <a class="botao botao--secundario"
+               th:href="${form.id == null} ? @{/beneficiarios} : @{/beneficiarios/{id}(id=${form.id})}">Cancelar</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

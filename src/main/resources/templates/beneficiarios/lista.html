@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Beneficiários')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo">
+    <th:block th:replace="~{fragments/layout :: alertas}"></th:block>
+    <div class="titulo-acoes">
+        <h1>Beneficiários</h1>
+        <a class="botao botao--primario" th:href="@{/beneficiarios/novo}"><span aria-hidden="true">＋</span> Novo cadastro</a>
+    </div>
+
+    <form method="get" th:action="@{/beneficiarios}" class="filtros cartao" role="search" aria-label="Pesquisar beneficiários">
+        <div class="campo">
+            <label for="nome">Pesquisar pelo nome</label>
+            <input type="search" id="nome" name="nome" th:value="${nome}" maxlength="150" autocomplete="off">
+        </div>
+        <div class="campo">
+            <label for="projetoId">Projeto social</label>
+            <select id="projetoId" name="projetoId">
+                <option value="">Todos os projetos</option>
+                <option th:each="p : ${projetos}" th:value="${p.id}" th:text="${p.nome}"
+                        th:selected="${p.id == projetoId}">Projeto</option>
+            </select>
+        </div>
+        <div class="botoes botoes--filtro">
+            <button type="submit" class="botao botao--primario">Pesquisar</button>
+            <a class="botao botao--secundario" th:href="@{/beneficiarios}" th:if="${!#strings.isEmpty(nome) or projetoId != null}">Limpar</a>
+        </div>
+    </form>
+
+    <p class="contagem" role="status" th:text="${pagina.totalElements == 1 ? '1 beneficiário encontrado' : pagina.totalElements + ' beneficiários encontrados'}">0 encontrados</p>
+
+    <div class="tabela-rolagem" th:unless="${pagina.isEmpty()}" tabindex="0" aria-label="Lista de beneficiários">
+        <table class="tabela">
+            <caption class="sr-only">Beneficiários cadastrados, ordenados por nome</caption>
+            <thead>
+            <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">Idade</th>
+                <th scope="col">Telefone</th>
+                <th scope="col">Projeto</th>
+                <th scope="col">Situação</th>
+                <th scope="col"><span class="sr-only">Ações</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${pagina.content}">
+                <th scope="row"><a th:href="@{/beneficiarios/{id}(id=${b.id})}" th:text="${b.nomeCompleto}">Nome</a></th>
+                <td th:text="${b.idade} + ' anos'">10 anos</td>
+                <td th:text="${b.telefoneFormatado}">—</td>
+                <td th:text="${b.projeto.nome}">Projeto</td>
+                <td>
+                    <span class="selo selo--ativo" th:if="${b.ativo}"><span aria-hidden="true">●</span> Ativo</span>
+                    <span class="selo selo--inativo" th:unless="${b.ativo}"><span aria-hidden="true">○</span> Inativo</span>
+                </td>
+                <td class="tabela__acoes">
+                    <a class="botao botao--secundario botao--pequeno" th:href="@{/beneficiarios/{id}(id=${b.id})}">
+                        Ver ficha<span class="sr-only" th:text="' de ' + ${b.nomeCompleto}"></span></a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="aviso-vazio" th:if="${pagina.isEmpty()}">
+        <span aria-hidden="true">ℹ</span> Nenhum beneficiário encontrado.
+        <span th:if="${!#strings.isEmpty(nome)}">Confira a grafia do nome ou </span>
+        <a th:href="@{/beneficiarios/novo}">faça um novo cadastro</a>.
+    </p>
+    <nav th:replace="~{fragments/layout :: paginacao(${pagina})}"></nav>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

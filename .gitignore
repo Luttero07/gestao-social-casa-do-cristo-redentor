@@ -1,0 +1,6 @@
+target/
+config/application-local.properties
+*.log
+.idea/
+*.iml
+config/mysql-root.local.txt

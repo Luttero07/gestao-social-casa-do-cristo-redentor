@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Página não encontrada')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo conteudo--estreito">
+    <div class="alerta alerta--erro" role="alert">
+        <span class="alerta__icone" aria-hidden="true">✖</span>
+        <div><strong>Erro 404 – Página não encontrada.</strong> <span th:text="${mensagem} ?: 'O endereço acessado não existe ou o registro foi removido.'">O endereço acessado não existe ou o registro foi removido.</span></div>
+    </div>
+    <div class="botoes">
+        <a class="botao botao--primario" th:href="@{/}">Voltar ao menu</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${beneficiario.nomeCompleto})}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo">
+    <nav aria-label="Trilha de navegação" class="trilha">
+        <a th:href="@{/}">Início</a> <span aria-hidden="true">›</span>
+        <a th:href="@{/beneficiarios}">Beneficiários</a> <span aria-hidden="true">›</span>
+        <span aria-current="page" th:text="${beneficiario.nomeCompleto}">Nome</span>
+    </nav>
+    <th:block th:replace="~{fragments/layout :: alertas}"></th:block>
+
+    <div class="titulo-acoes">
+        <h1 th:text="${beneficiario.nomeCompleto}">Nome</h1>
+        <span class="selo selo--ativo" th:if="${beneficiario.ativo}"><span aria-hidden="true">●</span> Ativo</span>
+        <span class="selo selo--inativo" th:unless="${beneficiario.ativo}"><span aria-hidden="true">○</span> Inativo</span>
+    </div>
+
+    <!-- Próximos passos após o cadastro -->
+    <div class="botoes" th:if="${novoCadastro}">
+        <a class="botao botao--primario" th:href="@{/beneficiarios/novo}"><span aria-hidden="true">＋</span> Novo cadastro</a>
+        <a class="botao botao--secundario" th:href="@{/frequencia/novo(beneficiarioId=${beneficiario.id})}">Registrar frequência</a>
+        <a class="botao botao--secundario" th:href="@{/}">Voltar ao menu</a>
+    </div>
+
+    <div class="grade-2">
+        <section class="cartao" aria-labelledby="titulo-dados">
+            <h2 id="titulo-dados">Dados cadastrais</h2>
+            <dl class="dados">
+                <div><dt>Nome completo</dt><dd th:text="${beneficiario.nomeCompleto}">Nome</dd></div>
+                <div><dt>Data de nascimento</dt>
+                    <dd th:text="${#temporals.format(beneficiario.dataNascimento, 'dd/MM/yyyy')} + ' (' + ${beneficiario.idade} + ' anos)'">01/01/2010</dd></div>
+                <div><dt>Telefone</dt><dd th:text="${beneficiario.telefoneFormatado}">—</dd></div>
+                <div><dt>Projeto social</dt><dd th:text="${beneficiario.projeto.nome}">Projeto</dd></div>
+                <div><dt>Cadastrado em</dt><dd th:text="${#temporals.format(beneficiario.criadoEm, 'dd/MM/yyyy HH:mm')}">—</dd></div>
+                <div><dt>Última atualização</dt><dd th:text="${#temporals.format(beneficiario.atualizadoEm, 'dd/MM/yyyy HH:mm')}">—</dd></div>
+            </dl>
+            <div class="botoes">
+                <a class="botao botao--primario" th:href="@{/beneficiarios/{id}/editar(id=${beneficiario.id})}">Editar dados</a>
+                <form th:action="@{/beneficiarios/{id}/status(id=${beneficiario.id})}" method="post"
+                      th:data-confirmar="${beneficiario.ativo} ? 'Inativar este cadastro? O histórico será mantido.' : 'Reativar este cadastro?'">
+                    <button type="submit" class="botao botao--secundario"
+                            th:text="${beneficiario.ativo} ? 'Inativar cadastro' : 'Reativar cadastro'">Inativar</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="cartao" aria-labelledby="titulo-frequencia">
+            <h2 id="titulo-frequencia">Frequência</h2>
+            <dl class="indicadores indicadores--compacto">
+                <div class="indicador"><dt>Presenças</dt><dd th:text="${presencas}">0</dd></div>
+                <div class="indicador"><dt>Ausências</dt><dd th:text="${ausencias}">0</dd></div>
+            </dl>
+            <a class="botao botao--primario" th:if="${beneficiario.ativo}"
+               th:href="@{/frequencia/novo(beneficiarioId=${beneficiario.id})}">Registrar frequência</a>
+        </section>
+    </div>
+
+    <section class="secao" aria-labelledby="titulo-historico">
+        <h2 id="titulo-historico">Histórico de atendimentos</h2>
+        <div class="tabela-rolagem" th:unless="${historico.isEmpty()}" tabindex="0" aria-labelledby="titulo-historico">
+            <table class="tabela">
+                <thead>
+                <tr>
+                    <th scope="col">Data</th>
+                    <th scope="col">Projeto</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Observação</th>
+                    <th scope="col">Registrado por</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${historico.content}">
+                    <td th:text="${#temporals.format(r.data, 'dd/MM/yyyy')}">01/01/2025</td>
+                    <td th:text="${r.projeto.nome}">Projeto</td>
+                    <td th:replace="~{fragments/layout :: status(${r.status})}">Presente</td>
+                    <td th:text="${r.observacao} ?: '—'">—</td>
+                    <td th:text="${r.registradoPor}">usuário</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="aviso-vazio" th:if="${historico.isEmpty()}"><span aria-hidden="true">ℹ</span> Nenhum registro de frequência para este beneficiário.</p>
+        <nav th:replace="~{fragments/layout :: paginacao(${historico})}"></nav>
+    </section>
+
+    <div class="botoes">
+        <a class="botao botao--secundario" th:href="@{/beneficiarios}">‹ Voltar à lista</a>
+        <a class="botao botao--secundario" th:href="@{/}">Voltar ao menu</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

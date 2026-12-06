@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Início')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo">
+    <th:block th:replace="~{fragments/layout :: alertas}"></th:block>
+    <h1>Olá, <span th:text="${usuarioNome}">funcionário</span>!</h1>
+    <p class="subtitulo">O que você deseja fazer agora?</p>
+
+    <ul class="acoes" role="list">
+        <li>
+            <a class="acao" th:href="@{/beneficiarios/novo}">
+                <span class="acao__icone" aria-hidden="true">＋</span>
+                <span class="acao__titulo">Cadastrar beneficiário</span>
+                <span class="acao__texto">Registrar uma nova pessoa atendida.</span>
+            </a>
+        </li>
+        <li>
+            <a class="acao" th:href="@{/frequencia/novo}">
+                <span class="acao__icone" aria-hidden="true">✓</span>
+                <span class="acao__titulo">Registrar frequência</span>
+                <span class="acao__texto">Lançar presença ou ausência em um projeto.</span>
+            </a>
+        </li>
+        <li>
+            <a class="acao" th:href="@{/beneficiarios}">
+                <span class="acao__icone" aria-hidden="true">🔍</span>
+                <span class="acao__titulo">Consultar beneficiários</span>
+                <span class="acao__texto">Pesquisar pelo nome e ver o histórico.</span>
+            </a>
+        </li>
+        <li>
+            <a class="acao" th:href="@{/relatorios}">
+                <span class="acao__icone" aria-hidden="true">📊</span>
+                <span class="acao__titulo">Ver relatórios</span>
+                <span class="acao__texto">Totais e frequência por projeto.</span>
+            </a>
+        </li>
+    </ul>
+
+    <section aria-labelledby="titulo-resumo" class="secao">
+        <h2 id="titulo-resumo">Resumo do mês atual</h2>
+        <dl class="indicadores">
+            <div class="indicador"><dt>Beneficiários cadastrados</dt><dd th:text="${resumo.totalBeneficiarios}">0</dd></div>
+            <div class="indicador"><dt>Beneficiários ativos</dt><dd th:text="${resumo.beneficiariosAtivos}">0</dd></div>
+            <div class="indicador"><dt>Registros de frequência no mês</dt><dd th:text="${resumo.registrosNoPeriodo}">0</dd></div>
+            <div class="indicador"><dt>Ativos com atendimento no mês</dt><dd th:text="${resumo.percentualAtivosAtendidos()} + '%'">0%</dd></div>
+        </dl>
+        <p th:if="${resumo.porProjeto.isEmpty()}" class="aviso-vazio">
+            <span aria-hidden="true">ℹ</span> Nenhum projeto social cadastrado ainda.
+            <span th:if="${usuarioAdmin}">Comece cadastrando os projetos em <a th:href="@{/projetos}">Projetos</a>.</span>
+            <span th:unless="${usuarioAdmin}">Peça ao administrador para cadastrá-los.</span>
+        </p>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

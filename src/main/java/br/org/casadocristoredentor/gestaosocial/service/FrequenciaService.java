@@ -1,0 +1,90 @@
+package br.org.casadocristoredentor.gestaosocial.service;
+
+import br.org.casadocristoredentor.gestaosocial.dto.FiltroHistorico;
+import br.org.casadocristoredentor.gestaosocial.dto.FrequenciaForm;
+import br.org.casadocristoredentor.gestaosocial.model.*;
+import br.org.casadocristoredentor.gestaosocial.repository.RegistroFrequenciaRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+
+@Service
+@Transactional(readOnly = true)
+public class FrequenciaService {
+
+    private static final LocalDate INICIO_PADRAO = LocalDate.of(1900, 1, 1);
+    private static final LocalDate FIM_PADRAO = LocalDate.of(9999, 12, 31);
+    private static final Sort ORDEM_HISTORICO = Sort.by(Sort.Order.desc("data"), Sort.Order.desc("id"));
+
+    private final RegistroFrequenciaRepository repository;
+    private final BeneficiarioService beneficiarioService;
+    private final ProjetoSocialService projetoService;
+    private final int tamanhoPagina;
+
+    public FrequenciaService(RegistroFrequenciaRepository repository,
+                             BeneficiarioService beneficiarioService,
+                             ProjetoSocialService projetoService,
+                             @Value("${app.listagem.tamanho-pagina:20}") int tamanhoPagina) {
+        this.repository = repository;
+        this.beneficiarioService = beneficiarioService;
+        this.projetoService = projetoService;
+        this.tamanhoPagina = tamanhoPagina;
+    }
+
+    @Transactional
+    public RegistroFrequencia registrar(FrequenciaForm form, String usuario) {
+        if (form.getData() == null) {
+            throw new RegraNegocioException("data", "Informe a data do registro.");
+        }
+        if (form.getData().isAfter(LocalDate.now())) {
+            throw new RegraNegocioException("data", "A data do registro não pode ser uma data futura.");
+        }
+        Beneficiario beneficiario;
+        try {
+            beneficiario = beneficiarioService.buscar(form.getBeneficiarioId());
+        } catch (RegistroNaoEncontradoException e) {
+            throw new RegraNegocioException("beneficiarioId", "O beneficiário selecionado não existe.");
+        }
+        if (!beneficiario.isAtivo()) {
+            throw new RegraNegocioException("beneficiarioId",
+                    "Este beneficiário está inativo. Reative o cadastro antes de registrar frequência.");
+        }
+        ProjetoSocial projeto = projetoService.buscarAtivo(form.getProjetoId(), "projetoId");
+        if (repository.existsByBeneficiarioIdAndProjetoIdAndData(beneficiario.getId(), projeto.getId(), form.getData())) {
+            throw new RegraNegocioException("data",
+                    "Já existe um registro de frequência deste beneficiário neste projeto e nesta data.");
+        }
+        String observacao = form.getObservacao() == null || form.getObservacao().isBlank()
+                ? null : form.getObservacao().trim();
+        return repository.save(new RegistroFrequencia(beneficiario, projeto, form.getData(),
+                form.getStatus(), observacao, usuario));
+    }
+
+    public Page<RegistroFrequencia> pesquisarHistorico(FiltroHistorico filtro, int pagina) {
+        LocalDate inicio = filtro.getInicio() != null ? filtro.getInicio() : INICIO_PADRAO;
+        LocalDate fim = filtro.getFim() != null ? filtro.getFim() : FIM_PADRAO;
+        if (inicio.isAfter(fim)) {
+            throw new RegraNegocioException("inicio", "A data inicial deve ser anterior ou igual à data final.");
+        }
+        return repository.pesquisarHistorico(TextoNormalizado.de(filtro.getNome()), filtro.getProjetoId(),
+                inicio, fim, PageRequest.of(Math.max(pagina, 0), tamanhoPagina, ORDEM_HISTORICO));
+    }
+
+    public Page<RegistroFrequencia> historicoDoBeneficiario(Long beneficiarioId, int pagina) {
+        return repository.findByBeneficiarioId(beneficiarioId,
+                PageRequest.of(Math.max(pagina, 0), tamanhoPagina, ORDEM_HISTORICO));
+    }
+
+    public long contarPorStatus(Long beneficiarioId, StatusPresenca status) {
+        return repository.countByBeneficiarioIdAndStatus(beneficiarioId, status);
+    }
+
+    public long contarTotal() {
+        return repository.count();
+    }
+}

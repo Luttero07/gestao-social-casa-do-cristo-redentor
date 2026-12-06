@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ocorreu um erro inesperado')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: cabecalho}"></th:block>
+<main id="conteudo" class="conteudo conteudo--estreito">
+    <div class="alerta alerta--erro" role="alert">
+        <span class="alerta__icone" aria-hidden="true">✖</span>
+        <div><strong>Erro 500 – Ocorreu um erro inesperado.</strong> <span th:text="${mensagem} ?: 'Não foi possível concluir a operação. Tente novamente em instantes; se o problema continuar, avise o administrador.'">Não foi possível concluir a operação. Tente novamente em instantes; se o problema continuar, avise o administrador.</span></div>
+    </div>
+    <div class="botoes">
+        <a class="botao botao--primario" th:href="@{/}">Voltar ao menu</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

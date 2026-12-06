@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entrar')}"></head>
+<body class="pagina-login">
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo principal</a>
+<main id="conteudo" class="login">
+    <div class="login__cartao">
+        <div class="login__marca">
+            <span class="topo__logo" aria-hidden="true">✚</span>
+            <div>
+                <p class="topo__instituicao">Casa do Cristo Redentor</p>
+                <p class="login__sistema">Sistema de Gestão e Acompanhamento Social</p>
+            </div>
+        </div>
+        <h1>Entrar no sistema</h1>
+
+        <div class="alerta alerta--erro" role="alert" th:if="${param.erro}" tabindex="-1" data-foco-inicial>
+            <span class="alerta__icone" aria-hidden="true">✖</span>
+            <div><strong>Erro:</strong> usuário ou senha incorretos, ou acesso desativado. Confira os dados e tente novamente.</div>
+        </div>
+        <div class="alerta alerta--sucesso" role="status" th:if="${param.saiu}">
+            <span class="alerta__icone" aria-hidden="true">✔</span>
+            <div><strong>Sessão encerrada:</strong> você saiu do sistema com segurança.</div>
+        </div>
+
+        <form th:action="@{/login}" method="post" class="formulario">
+            <div class="campo">
+                <label for="username">Usuário</label>
+                <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+            </div>
+            <div class="campo">
+                <label for="password">Senha</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="botao botao--primario botao--largo">Entrar</button>
+        </form>
+        <p class="texto-ajuda">Esqueceu a senha? Procure o administrador do sistema.</p>
+    </div>
+</main>
+</body>
+</html>
