@@ -1,0 +1,70 @@
+# Integração Contínua: compila o projeto e executa os testes automatizados
+# (unitários e de integração) a cada push e a cada Pull Request para a main.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-e-testes:
+    name: Build e testes (Java 21)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Configurar Java 21 (Temurin)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Compilar e executar os testes
+        # Os testes usam H2 em memória (perfil "test"), sem depender de MySQL.
+        run: ./mvnw -B verify
+
+      - name: Resumo dos testes e da cobertura
+        if: always()
+        run: |
+          {
+            echo "## Resultado dos testes"
+            total=0; falhas=0; erros=0; ignorados=0
+            for f in target/surefire-reports/TEST-*.xml; do
+              [ -f "$f" ] || continue
+              t=$(grep -o 'tests="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*')
+              fa=$(grep -o 'failures="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*')
+              er=$(grep -o 'errors="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*')
+              ig=$(grep -o 'skipped="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*')
+              total=$((total+t)); falhas=$((falhas+fa)); erros=$((erros+er)); ignorados=$((ignorados+ig))
+            done
+            echo "| Testes | Falhas | Erros | Ignorados |"
+            echo "|---|---|---|---|"
+            echo "| $total | $falhas | $erros | $ignorados |"
+            if [ -f target/site/jacoco/jacoco.csv ]; then
+              awk -F, 'NR>1{m+=$4;c+=$5} END{if(m+c>0) printf "\n**Cobertura (instruções):** %d%%\n", int(c*100/(m+c))}' target/site/jacoco/jacoco.csv
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar relatórios (testes e cobertura)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorios-testes
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+          retention-days: 14

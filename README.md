@@ -1,5 +1,7 @@
 # Sistema de Gestão e Acompanhamento Social – Casa do Cristo Redentor
 
+[![CI](https://github.com/Luttero07/gestao-social-casa-do-cristo-redentor/actions/workflows/ci.yml/badge.svg)](https://github.com/Luttero07/gestao-social-casa-do-cristo-redentor/actions/workflows/ci.yml)
+
 MVP web para cadastro de beneficiários, registro de frequência, histórico de atendimentos e relatórios.
 
 **Stack:** Java 21 · Spring Boot 3.5 (MVC, Data JPA, Validation, Security) · Thymeleaf 3.1 · MySQL · HTML5/CSS3/JS ES6 · JUnit 5 · Maven 3.9 (wrapper incluso).
