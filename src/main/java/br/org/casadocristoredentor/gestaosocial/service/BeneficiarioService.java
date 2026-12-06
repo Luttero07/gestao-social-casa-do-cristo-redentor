@@ -103,8 +103,8 @@ public class BeneficiarioService {
         return beneficiario;
     }
 
+    /** Copia os dados do formulário para a entidade. As validações já foram feitas por quem chama. */
     private void preencher(Beneficiario beneficiario, BeneficiarioForm form) {
-        validarDataNascimento(form.getDataNascimento());
         beneficiario.setNomeCompleto(form.getNomeCompleto());
         beneficiario.setDataNascimento(form.getDataNascimento());
         beneficiario.setTelefone(normalizarTelefone(form.getTelefone()));
