@@ -1,10 +1,14 @@
 package br.org.casadocristoredentor.gestaosocial.service;
 
+import br.org.casadocristoredentor.gestaosocial.config.GestaoSocialProperties;
 import br.org.casadocristoredentor.gestaosocial.dto.FiltroHistorico;
 import br.org.casadocristoredentor.gestaosocial.dto.FrequenciaForm;
-import br.org.casadocristoredentor.gestaosocial.model.*;
+import br.org.casadocristoredentor.gestaosocial.model.Beneficiario;
+import br.org.casadocristoredentor.gestaosocial.model.ProjetoSocial;
+import br.org.casadocristoredentor.gestaosocial.model.RegistroFrequencia;
+import br.org.casadocristoredentor.gestaosocial.model.StatusPresenca;
+import br.org.casadocristoredentor.gestaosocial.model.TextoNormalizado;
 import br.org.casadocristoredentor.gestaosocial.repository.RegistroFrequenciaRepository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -29,11 +33,11 @@ public class FrequenciaService {
     public FrequenciaService(RegistroFrequenciaRepository repository,
                              BeneficiarioService beneficiarioService,
                              ProjetoSocialService projetoService,
-                             @Value("${app.listagem.tamanho-pagina:20}") int tamanhoPagina) {
+                             GestaoSocialProperties propriedades) {
         this.repository = repository;
         this.beneficiarioService = beneficiarioService;
         this.projetoService = projetoService;
-        this.tamanhoPagina = tamanhoPagina;
+        this.tamanhoPagina = propriedades.listagem().tamanhoPagina();
     }
 
     @Transactional

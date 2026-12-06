@@ -3,7 +3,6 @@ package br.org.casadocristoredentor.gestaosocial.config;
 import br.org.casadocristoredentor.gestaosocial.service.UsuarioService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -23,18 +22,11 @@ public class AdminInicialInitializer implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(AdminInicialInitializer.class);
 
     private final UsuarioService usuarioService;
-    private final String username;
-    private final String nome;
-    private final String senha;
+    private final GestaoSocialProperties.AdminInicial admin;
 
-    public AdminInicialInitializer(UsuarioService usuarioService,
-                                   @Value("${app.admin.username:admin}") String username,
-                                   @Value("${app.admin.nome:Administrador}") String nome,
-                                   @Value("${app.admin.password:}") String senha) {
+    public AdminInicialInitializer(UsuarioService usuarioService, GestaoSocialProperties propriedades) {
         this.usuarioService = usuarioService;
-        this.username = username;
-        this.nome = nome;
-        this.senha = senha;
+        this.admin = propriedades.admin();
     }
 
     @Override
@@ -42,9 +34,10 @@ public class AdminInicialInitializer implements ApplicationRunner {
         if (usuarioService.existeAlgumUsuario()) {
             return;
         }
-        boolean senhaGerada = senha == null || senha.isBlank();
-        String senhaFinal = senhaGerada ? gerarSenha() : senha;
-        usuarioService.criarAdministrador(nome, username.toLowerCase(), senhaFinal);
+        boolean senhaGerada = !admin.senhaInformada();
+        String senhaFinal = senhaGerada ? gerarSenha() : admin.password();
+        String username = admin.username().trim().toLowerCase();
+        usuarioService.criarAdministrador(admin.nome(), username, senhaFinal);
         if (senhaGerada) {
             log.warn("""
 
