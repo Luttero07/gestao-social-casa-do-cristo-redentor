@@ -18,6 +18,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/img/**", "/favicon.ico", "/login", "/error").permitAll()
+                        // Monitoramento externo (UptimeRobot): só o status UP/DOWN, sem detalhes
+                        .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/projetos/**", "/usuarios/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form

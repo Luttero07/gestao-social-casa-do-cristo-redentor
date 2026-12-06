@@ -68,3 +68,14 @@ jobs:
             target/surefire-reports/
             target/site/jacoco/
           retention-days: 14
+
+  imagem-docker:
+    name: Imagem Docker (deploy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Construir a imagem usada no deploy (Render)
+        run: docker build -t gestao-social:ci .

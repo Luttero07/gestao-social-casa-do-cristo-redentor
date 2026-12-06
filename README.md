@@ -39,6 +39,21 @@ Os testes usam H2 em memória (perfil `test`) e não exigem MySQL.
 **Cobertura:** o mesmo comando gera o relatório do JaCoCo em `target/site/jacoco/index.html`
 (a linha *Total* mostra o percentual de instruções cobertas).
 
+## Deploy em produção e monitoramento
+- **Hospedagem:** [Render](https://render.com) (plano gratuito), serviço web **Docker** criado a partir do `render.yaml` e do `Dockerfile`
+  (build em 2 etapas, executa com usuário sem privilégios).
+- **Banco:** MySQL gerenciado na [Aiven](https://aiven.io) (plano gratuito), conexão com SSL obrigatório.
+- **Variáveis no painel do Render** (nunca no git):
+  - `DB_URL`: `jdbc:mysql://HOST:PORTA/defaultdb?sslMode=REQUIRED&serverTimezone=America/Sao_Paulo&characterEncoding=UTF-8`
+  - `DB_USER`, `DB_PASSWORD` e `APP_ADMIN_PASSWORD` (mínimo de 8 caracteres).
+- **Monitoramento:** o Spring Boot Actuator expõe somente `GET /actuator/health`, público e sem detalhes internos.
+  - Responde `{"status":"UP"}` (HTTP 200).
+  - Responde HTTP 503 se a aplicação ou o banco falharem.
+  - O Render usa esse endpoint como *health check* e reinicia o serviço se ele parar de responder.
+  - O **UptimeRobot** consulta o mesmo endpoint a cada 5 minutos e envia alerta por e-mail em caso de queda (*downtime*).
+    Isso também evita que o serviço gratuito "durma".
+- **CI:** além dos testes, a pipeline constrói a imagem Docker do deploy.
+
 ## Arquitetura (MVC monolítico)
 
 ```

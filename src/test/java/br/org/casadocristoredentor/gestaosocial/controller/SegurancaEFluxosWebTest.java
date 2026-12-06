@@ -48,6 +48,16 @@ class SegurancaEFluxosWebTest {
     }
 
     @Test
+    @DisplayName("Monitoramento: /actuator/health é público, informa UP e não expõe outros endpoints")
+    void healthCheckPublicoSemDetalhes() throws Exception {
+        mvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.components").doesNotExist());
+        mvc.perform(get("/actuator/env")).andExpect(status().is3xxRedirection());
+    }
+
+    @Test
     @DisplayName("Usuário não autenticado é redirecionado para o login")
     void naoAutenticadoRedirecionaParaLogin() throws Exception {
         for (String url : new String[]{"/", "/beneficiarios", "/beneficiarios/novo", "/frequencia/novo",

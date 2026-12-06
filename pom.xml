@@ -62,6 +62,12 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
+        <!-- Monitoramento: endpoint /actuator/health usado pelo UptimeRobot -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
         <!-- Testes (JUnit 5, Mockito, MockMvc) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
