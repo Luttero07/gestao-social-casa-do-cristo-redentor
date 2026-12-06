@@ -34,6 +34,9 @@ para `config/application-local.properties`, preenchendo as senhas (ou use as var
 ```
 Os testes usam H2 em memória (perfil `test`) e não exigem MySQL.
 
+**Cobertura:** o mesmo comando gera o relatório do JaCoCo em `target/site/jacoco/index.html`
+(a linha *Total* mostra o percentual de instruções cobertas).
+
 ## Arquitetura (MVC monolítico)
 
 ```
