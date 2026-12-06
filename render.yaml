@@ -1,0 +1,19 @@
+# Blueprint do Render: serviço web Docker no plano gratuito.
+# As credenciais (sync: false) são informadas no painel do Render, nunca no git.
+services:
+  - type: web
+    name: gestao-social
+    runtime: docker
+    plan: free
+    # Branch publicada: a do Pull Request de revisão (troque para "main" após o merge)
+    branch: revisao/auto-revisao-mvp
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: APP_ADMIN_PASSWORD
+        sync: false

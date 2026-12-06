@@ -1,11 +1,12 @@
 package br.org.casadocristoredentor.gestaosocial.service;
 
+import br.org.casadocristoredentor.gestaosocial.config.GestaoSocialProperties;
 import br.org.casadocristoredentor.gestaosocial.dto.BeneficiarioForm;
 import br.org.casadocristoredentor.gestaosocial.dto.BeneficiarioOpcao;
 import br.org.casadocristoredentor.gestaosocial.model.Beneficiario;
 import br.org.casadocristoredentor.gestaosocial.model.TextoNormalizado;
 import br.org.casadocristoredentor.gestaosocial.repository.BeneficiarioRepository;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -28,12 +29,11 @@ public class BeneficiarioService {
 
     public BeneficiarioService(BeneficiarioRepository repository,
                                ProjetoSocialService projetoService,
-                               @Value("${app.beneficiario.telefone-obrigatorio:false}") boolean telefoneObrigatorio,
-                               @Value("${app.listagem.tamanho-pagina:20}") int tamanhoPagina) {
+                               GestaoSocialProperties propriedades) {
         this.repository = repository;
         this.projetoService = projetoService;
-        this.telefoneObrigatorio = telefoneObrigatorio;
-        this.tamanhoPagina = tamanhoPagina;
+        this.telefoneObrigatorio = propriedades.beneficiario().telefoneObrigatorio();
+        this.tamanhoPagina = propriedades.listagem().tamanhoPagina();
     }
 
     public boolean isTelefoneObrigatorio() {
@@ -67,7 +67,14 @@ public class BeneficiarioService {
         }
         Beneficiario beneficiario = new Beneficiario();
         preencher(beneficiario, form);
-        return repository.save(beneficiario);
+        try {
+            // saveAndFlush força o INSERT agora: se outro funcionário gravou o mesmo cadastro
+            // entre a verificação acima e este ponto, a restrição única do banco é traduzida
+            // na mesma mensagem amigável, em vez de um erro 500.
+            return repository.saveAndFlush(beneficiario);
+        } catch (DataIntegrityViolationException e) {
+            throw duplicado();
+        }
     }
 
     @Transactional
@@ -81,6 +88,11 @@ public class BeneficiarioService {
             throw duplicado();
         }
         preencher(beneficiario, form);
+        try {
+            repository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw duplicado();
+        }
         return beneficiario;
     }
 
@@ -91,8 +103,8 @@ public class BeneficiarioService {
         return beneficiario;
     }
 
+    /** Copia os dados do formulário para a entidade. As validações já foram feitas por quem chama. */
     private void preencher(Beneficiario beneficiario, BeneficiarioForm form) {
-        validarDataNascimento(form.getDataNascimento());
         beneficiario.setNomeCompleto(form.getNomeCompleto());
         beneficiario.setDataNascimento(form.getDataNascimento());
         beneficiario.setTelefone(normalizarTelefone(form.getTelefone()));

@@ -18,10 +18,14 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 @Controller
 @RequestMapping("/frequencia")
 public class FrequenciaController {
+
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final FrequenciaService frequenciaService;
     private final BeneficiarioService beneficiarioService;
@@ -54,7 +58,7 @@ public class FrequenciaController {
                 RegistroFrequencia r = frequenciaService.registrar(form, principal.getName());
                 redirect.addFlashAttribute("sucesso", "Frequência registrada com sucesso: %s – %s em %s."
                         .formatted(r.getBeneficiario().getNomeCompleto(), r.getStatus().getDescricao(),
-                                r.getData().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
+                                r.getData().format(FORMATO_DATA)));
                 redirect.addFlashAttribute("ultimoProjetoId", r.getProjeto().getId());
                 redirect.addFlashAttribute("ultimaData", r.getData());
                 return "redirect:/frequencia/novo";
@@ -87,7 +91,7 @@ public class FrequenciaController {
         if (form.getProjetoId() == null && model.getAttribute("ultimoProjetoId") instanceof Long id) {
             form.setProjetoId(id);
         }
-        if (model.getAttribute("ultimaData") instanceof java.time.LocalDate data) {
+        if (model.getAttribute("ultimaData") instanceof LocalDate data) {
             form.setData(data);
         }
         model.addAttribute("form", form);

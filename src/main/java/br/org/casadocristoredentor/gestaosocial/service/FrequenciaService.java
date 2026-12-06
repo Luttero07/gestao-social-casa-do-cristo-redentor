@@ -1,10 +1,15 @@
 package br.org.casadocristoredentor.gestaosocial.service;
 
+import br.org.casadocristoredentor.gestaosocial.config.GestaoSocialProperties;
 import br.org.casadocristoredentor.gestaosocial.dto.FiltroHistorico;
 import br.org.casadocristoredentor.gestaosocial.dto.FrequenciaForm;
-import br.org.casadocristoredentor.gestaosocial.model.*;
+import br.org.casadocristoredentor.gestaosocial.model.Beneficiario;
+import br.org.casadocristoredentor.gestaosocial.model.ProjetoSocial;
+import br.org.casadocristoredentor.gestaosocial.model.RegistroFrequencia;
+import br.org.casadocristoredentor.gestaosocial.model.StatusPresenca;
+import br.org.casadocristoredentor.gestaosocial.model.TextoNormalizado;
 import br.org.casadocristoredentor.gestaosocial.repository.RegistroFrequenciaRepository;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -29,11 +34,11 @@ public class FrequenciaService {
     public FrequenciaService(RegistroFrequenciaRepository repository,
                              BeneficiarioService beneficiarioService,
                              ProjetoSocialService projetoService,
-                             @Value("${app.listagem.tamanho-pagina:20}") int tamanhoPagina) {
+                             GestaoSocialProperties propriedades) {
         this.repository = repository;
         this.beneficiarioService = beneficiarioService;
         this.projetoService = projetoService;
-        this.tamanhoPagina = tamanhoPagina;
+        this.tamanhoPagina = propriedades.listagem().tamanhoPagina();
     }
 
     @Transactional
@@ -56,13 +61,17 @@ public class FrequenciaService {
         }
         ProjetoSocial projeto = projetoService.buscarAtivo(form.getProjetoId(), "projetoId");
         if (repository.existsByBeneficiarioIdAndProjetoIdAndData(beneficiario.getId(), projeto.getId(), form.getData())) {
-            throw new RegraNegocioException("data",
-                    "Já existe um registro de frequência deste beneficiário neste projeto e nesta data.");
+            throw registroDuplicado();
         }
         String observacao = form.getObservacao() == null || form.getObservacao().isBlank()
                 ? null : form.getObservacao().trim();
-        return repository.save(new RegistroFrequencia(beneficiario, projeto, form.getData(),
-                form.getStatus(), observacao, usuario));
+        try {
+            return repository.saveAndFlush(new RegistroFrequencia(beneficiario, projeto, form.getData(),
+                    form.getStatus(), observacao, usuario));
+        } catch (DataIntegrityViolationException e) {
+            // Registro simultâneo do mesmo beneficiário/projeto/data (restrição única do banco).
+            throw registroDuplicado();
+        }
     }
 
     public Page<RegistroFrequencia> pesquisarHistorico(FiltroHistorico filtro, int pagina) {
@@ -86,5 +95,10 @@ public class FrequenciaService {
 
     public long contarTotal() {
         return repository.count();
+    }
+
+    private RegraNegocioException registroDuplicado() {
+        return new RegraNegocioException("data",
+                "Já existe um registro de frequência deste beneficiário neste projeto e nesta data.");
     }
 }

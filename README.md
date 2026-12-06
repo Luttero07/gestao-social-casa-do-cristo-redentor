@@ -1,5 +1,7 @@
 # Sistema de Gestão e Acompanhamento Social – Casa do Cristo Redentor
 
+[![CI](https://github.com/Luttero07/gestao-social-casa-do-cristo-redentor/actions/workflows/ci.yml/badge.svg)](https://github.com/Luttero07/gestao-social-casa-do-cristo-redentor/actions/workflows/ci.yml)
+
 MVP web para cadastro de beneficiários, registro de frequência, histórico de atendimentos e relatórios.
 
 **Stack:** Java 21 · Spring Boot 3.5 (MVC, Data JPA, Validation, Security) · Thymeleaf 3.1 · MySQL · HTML5/CSS3/JS ES6 · JUnit 5 · Maven 3.9 (wrapper incluso).
@@ -33,6 +35,24 @@ para `config/application-local.properties`, preenchendo as senhas (ou use as var
 .\mvnw.cmd test
 ```
 Os testes usam H2 em memória (perfil `test`) e não exigem MySQL.
+
+**Cobertura:** o mesmo comando gera o relatório do JaCoCo em `target/site/jacoco/index.html`
+(a linha *Total* mostra o percentual de instruções cobertas).
+
+## Deploy em produção e monitoramento
+- **Hospedagem:** [Render](https://render.com) (plano gratuito), serviço web **Docker** criado a partir do `render.yaml` e do `Dockerfile`
+  (build em 2 etapas, executa com usuário sem privilégios).
+- **Banco:** MySQL gerenciado na [Aiven](https://aiven.io) (plano gratuito), conexão com SSL obrigatório.
+- **Variáveis no painel do Render** (nunca no git):
+  - `DB_URL`: `jdbc:mysql://HOST:PORTA/defaultdb?sslMode=REQUIRED&serverTimezone=America/Sao_Paulo&characterEncoding=UTF-8`
+  - `DB_USER`, `DB_PASSWORD` e `APP_ADMIN_PASSWORD` (mínimo de 8 caracteres).
+- **Monitoramento:** o Spring Boot Actuator expõe somente `GET /actuator/health`, público e sem detalhes internos.
+  - Responde `{"status":"UP"}` (HTTP 200).
+  - Responde HTTP 503 se a aplicação ou o banco falharem.
+  - O Render usa esse endpoint como *health check* e reinicia o serviço se ele parar de responder.
+  - O **UptimeRobot** consulta o mesmo endpoint a cada 5 minutos e envia alerta por e-mail em caso de queda (*downtime*).
+    Isso também evita que o serviço gratuito "durma".
+- **CI:** além dos testes, a pipeline constrói a imagem Docker do deploy.
 
 ## Arquitetura (MVC monolítico)
 
@@ -74,6 +94,11 @@ src/main/resources/static/      CSS e JavaScript
 Contraste ≥ 4,5:1, botões ≥ 44×44 px, foco visível, link "pular para o conteúdo", rótulos associados,
 mensagens de erro por campo com resumo navegável, alertas com texto + símbolo + cor, unidades em `rem`
 (ampliação até 200%), layout responsivo e navegação completa por teclado.
+
+**Barra de acessibilidade** (topo de todas as telas): botões **A− / A / A+** (texto de 100% a 200%) e **Alto contraste**
+(fundo preto, texto branco e destaques em amarelo, contraste ≥ 7:1 – WCAG AAA). A preferência fica salva no navegador.
+Contribui para o **ODS 10 – Redução das desigualdades (meta 10.2)**: inclusão de funcionários com baixa visão ou
+pouca familiaridade digital no atendimento a pessoas em situação de vulnerabilidade.
 
 ## Regras configuráveis e pendências a validar com a instituição
 | Pendência | Solução provisória | Configuração |

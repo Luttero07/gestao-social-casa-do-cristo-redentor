@@ -4,7 +4,6 @@ import br.org.casadocristoredentor.gestaosocial.repository.UsuarioRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -19,6 +18,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/img/**", "/favicon.ico", "/login", "/error").permitAll()
+                        // Monitoramento externo (UptimeRobot): só o status UP/DOWN, sem detalhes
+                        .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/projetos/**", "/usuarios/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
@@ -46,11 +47,7 @@ public class SecurityConfig {
     @Bean
     UserDetailsService userDetailsService(UsuarioRepository repository) {
         return username -> repository.findByUsername(username == null ? "" : username.trim().toLowerCase())
-                .map(u -> User.withUsername(u.getUsername())
-                        .password(u.getSenhaHash())
-                        .roles(u.getPerfil().name())
-                        .disabled(!u.isAtivo())
-                        .build())
+                .map(UsuarioAutenticado::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
     }
 }

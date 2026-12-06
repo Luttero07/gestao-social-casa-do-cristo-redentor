@@ -322,3 +322,80 @@ input:hover, select:hover, textarea:hover { border-color: var(--cor-texto-suave)
 @media print {
     .topo, .menu, .rodape, .botoes, .filtros, .pular-conteudo { display: none; }
 }
+
+/* =========================================================
+   Barra de acessibilidade (tamanho do texto e alto contraste)
+   ========================================================= */
+.barra-acessibilidade {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem;
+    padding: .35rem 1.5rem;
+    background: var(--cor-superficie);
+    border-bottom: 1px solid var(--cor-borda-suave);
+    font-size: .95rem;
+}
+.barra-acessibilidade__titulo { font-weight: 700; color: var(--cor-texto-suave); margin-right: .25rem; }
+.botao-acess {
+    min-width: 2.75rem; min-height: 2.75rem; padding: .25rem .75rem;
+    font: inherit; font-weight: 700; cursor: pointer;
+    color: var(--cor-primaria); background: var(--cor-superficie);
+    border: 2px solid var(--cor-primaria); border-radius: var(--raio);
+}
+.botao-acess:hover { background: var(--cor-primaria-clara); }
+.botao-acess:disabled { opacity: .45; cursor: not-allowed; }
+.botao-acess[aria-pressed="true"] { background: var(--cor-primaria); color: #fff; }
+.pagina-login .barra-acessibilidade { background: transparent; border-bottom-color: rgba(255, 255, 255, .3); }
+.pagina-login .barra-acessibilidade__titulo { color: #fff; }
+.pagina-login .botao-acess { background: #fff; }
+
+/* =========================================================
+   Modo ALTO CONTRASTE: fundo preto, texto branco, destaques em amarelo.
+   Contraste mínimo de 7:1 (WCAG AAA). Ativado pela barra de acessibilidade.
+   ========================================================= */
+html.alto-contraste {
+    --cor-primaria: #ffff00;          /* 19,6:1 sobre preto */
+    --cor-primaria-escura: #ffff00;
+    --cor-primaria-clara: #1a1a1a;
+    --cor-texto: #ffffff;             /* 21:1 */
+    --cor-texto-suave: #ffffff;
+    --cor-fundo: #000000;
+    --cor-superficie: #000000;
+    --cor-borda: #ffffff;
+    --cor-borda-suave: #ffffff;
+    --cor-sucesso: #7cff7c;           /* 16:1 */
+    --cor-sucesso-fundo: #000000;
+    --cor-erro: #ff9b9b;              /* 10:1 */
+    --cor-erro-fundo: #000000;
+    --cor-aviso: #ffd75e;
+    --cor-aviso-fundo: #000000;
+    --cor-foco: #00ffff;
+    --sombra: none;
+}
+html.alto-contraste body { background: #000; color: #fff; }
+html.alto-contraste a { color: #ffff00; }
+html.alto-contraste .topo,
+html.alto-contraste .menu { background: #000; border-bottom: 2px solid #fff; }
+html.alto-contraste .menu a { color: #fff; }
+html.alto-contraste .menu a[aria-current="page"] { color: #ffff00; border-bottom-color: #ffff00; }
+html.alto-contraste .topo__logo { background: #ffff00; color: #000; }
+html.alto-contraste .botao--primario,
+html.alto-contraste .botao-acess[aria-pressed="true"] { background: #ffff00; color: #000; border-color: #ffff00; }
+html.alto-contraste .botao--primario:hover { background: #fff; color: #000; }
+html.alto-contraste .botao--secundario,
+html.alto-contraste .botao--claro,
+html.alto-contraste .botao-acess { background: #000; color: #ffff00; border-color: #ffff00; }
+html.alto-contraste .acao:hover { color: #fff; }
+html.alto-contraste .acao__icone { background: #ffff00; color: #000; }
+html.alto-contraste .alerta__icone { color: #000; }
+html.alto-contraste .tabela thead th { background: #000; color: #ffff00; border-bottom: 2px solid #fff; }
+html.alto-contraste .tabela tbody tr:nth-child(even),
+html.alto-contraste .tabela tbody tr:hover { background: #1a1a1a; }
+html.alto-contraste .selo--inativo { background: #000; color: #fff; }
+html.alto-contraste .indicador { border-left-color: #ffff00; }
+html.alto-contraste input, html.alto-contraste select, html.alto-contraste textarea { background: #000; color: #fff; border-color: #fff; }
+html.alto-contraste input[type="date"] { color-scheme: dark; }
+html.alto-contraste .pagina-login { background: #000; }
+html.alto-contraste .login__cartao { border: 2px solid #fff; box-shadow: none; }
+html.alto-contraste .login__marca .topo__logo { background: #ffff00; color: #000; }
+html.alto-contraste .barra__preenchimento { background: #ffff00; }
+html.alto-contraste .barra { background: #333; border: 1px solid #fff; }
+html.alto-contraste :focus-visible { outline-color: #00ffff; box-shadow: 0 0 0 5px #000; }

@@ -1,9 +1,10 @@
 package br.org.casadocristoredentor.gestaosocial.controller;
 
 import br.org.casadocristoredentor.gestaosocial.service.RegistroNaoEncontradoException;
-import br.org.casadocristoredentor.gestaosocial.service.UsuarioService;
+import br.org.casadocristoredentor.gestaosocial.config.UsuarioAutenticado;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
@@ -17,12 +18,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @ControllerAdvice
 public class GlobalControllerAdvice {
 
-    private final UsuarioService usuarioService;
-
-    public GlobalControllerAdvice(UsuarioService usuarioService) {
-        this.usuarioService = usuarioService;
-    }
-
     @ModelAttribute
     public void dadosComuns(Model model, HttpServletRequest request) {
         model.addAttribute("rotaAtual", request.getRequestURI().substring(request.getContextPath().length()));
@@ -32,8 +27,10 @@ public class GlobalControllerAdvice {
         String query = uri.getQuery();
         model.addAttribute("urlPaginacao", uri.getPath() + (query == null || query.isEmpty() ? "?" : "?" + query + "&"));
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getName())) {
-            model.addAttribute("usuarioNome", usuarioService.nomeDe(auth.getName()));
+        if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
+            // O nome vem da sessão (UsuarioAutenticado), sem consultar o banco a cada requisição.
+            String nome = auth.getPrincipal() instanceof UsuarioAutenticado u ? u.getNome() : auth.getName();
+            model.addAttribute("usuarioNome", nome);
             model.addAttribute("usuarioAdmin", auth.getAuthorities().stream()
                     .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())));
         }

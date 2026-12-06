@@ -4,6 +4,7 @@ import br.org.casadocristoredentor.gestaosocial.dto.UsuarioForm;
 import br.org.casadocristoredentor.gestaosocial.model.Perfil;
 import br.org.casadocristoredentor.gestaosocial.model.Usuario;
 import br.org.casadocristoredentor.gestaosocial.repository.UsuarioRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,10 +27,6 @@ public class UsuarioService {
         return repository.findAllByOrderByNomeAsc();
     }
 
-    public String nomeDe(String username) {
-        return repository.findByUsername(username).map(Usuario::getNome).orElse(username);
-    }
-
     public boolean existeAlgumUsuario() {
         return repository.count() > 0;
     }
@@ -38,10 +35,14 @@ public class UsuarioService {
     public Usuario criar(UsuarioForm form) {
         String username = form.getUsername().trim().toLowerCase();
         if (repository.existsByUsernameIgnoreCase(username)) {
-            throw new RegraNegocioException("username", "Este nome de usuário já está em uso.");
+            throw usernameEmUso();
         }
-        return repository.save(new Usuario(form.getNome().trim(), username,
-                passwordEncoder.encode(form.getSenha()), form.getPerfil()));
+        try {
+            return repository.saveAndFlush(new Usuario(form.getNome().trim(), username,
+                    passwordEncoder.encode(form.getSenha()), form.getPerfil()));
+        } catch (DataIntegrityViolationException e) {
+            throw usernameEmUso();
+        }
     }
 
     @Transactional
@@ -59,5 +60,9 @@ public class UsuarioService {
         }
         usuario.setAtivo(!usuario.isAtivo());
         return usuario;
+    }
+
+    private RegraNegocioException usernameEmUso() {
+        return new RegraNegocioException("username", "Este nome de usuário já está em uso.");
     }
 }
