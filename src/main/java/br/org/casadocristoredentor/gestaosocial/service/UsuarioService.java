@@ -27,10 +27,6 @@ public class UsuarioService {
         return repository.findAllByOrderByNomeAsc();
     }
 
-    public String nomeDe(String username) {
-        return repository.findByUsername(username).map(Usuario::getNome).orElse(username);
-    }
-
     public boolean existeAlgumUsuario() {
         return repository.count() > 0;
     }
