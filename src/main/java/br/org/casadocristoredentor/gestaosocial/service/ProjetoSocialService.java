@@ -4,6 +4,7 @@ import br.org.casadocristoredentor.gestaosocial.dto.ProjetoForm;
 import br.org.casadocristoredentor.gestaosocial.model.ProjetoSocial;
 import br.org.casadocristoredentor.gestaosocial.model.TextoNormalizado;
 import br.org.casadocristoredentor.gestaosocial.repository.ProjetoSocialRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,10 +47,14 @@ public class ProjetoSocialService {
     public ProjetoSocial criar(ProjetoForm form) {
         String nome = TextoNormalizado.limpar(form.getNome());
         if (repository.existsByNomeIgnoreCase(nome)) {
-            throw new RegraNegocioException("nome", "Já existe um projeto com este nome.");
+            throw nomeEmUso();
         }
         String descricao = form.getDescricao() == null || form.getDescricao().isBlank() ? null : form.getDescricao().trim();
-        return repository.save(new ProjetoSocial(nome, descricao));
+        try {
+            return repository.saveAndFlush(new ProjetoSocial(nome, descricao));
+        } catch (DataIntegrityViolationException e) {
+            throw nomeEmUso();
+        }
     }
 
     @Transactional
@@ -57,5 +62,9 @@ public class ProjetoSocialService {
         ProjetoSocial projeto = buscar(id);
         projeto.setAtivo(!projeto.isAtivo());
         return projeto;
+    }
+
+    private RegraNegocioException nomeEmUso() {
+        return new RegraNegocioException("nome", "Já existe um projeto com este nome.");
     }
 }

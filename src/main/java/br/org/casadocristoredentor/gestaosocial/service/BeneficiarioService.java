@@ -6,6 +6,7 @@ import br.org.casadocristoredentor.gestaosocial.dto.BeneficiarioOpcao;
 import br.org.casadocristoredentor.gestaosocial.model.Beneficiario;
 import br.org.casadocristoredentor.gestaosocial.model.TextoNormalizado;
 import br.org.casadocristoredentor.gestaosocial.repository.BeneficiarioRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -66,7 +67,14 @@ public class BeneficiarioService {
         }
         Beneficiario beneficiario = new Beneficiario();
         preencher(beneficiario, form);
-        return repository.save(beneficiario);
+        try {
+            // saveAndFlush força o INSERT agora: se outro funcionário gravou o mesmo cadastro
+            // entre a verificação acima e este ponto, a restrição única do banco é traduzida
+            // na mesma mensagem amigável, em vez de um erro 500.
+            return repository.saveAndFlush(beneficiario);
+        } catch (DataIntegrityViolationException e) {
+            throw duplicado();
+        }
     }
 
     @Transactional
@@ -80,6 +88,11 @@ public class BeneficiarioService {
             throw duplicado();
         }
         preencher(beneficiario, form);
+        try {
+            repository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw duplicado();
+        }
         return beneficiario;
     }
 
